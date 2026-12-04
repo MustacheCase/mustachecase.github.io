@@ -38,6 +38,7 @@ Try without installing: in the browser at https://mustachecase.github.io/scan/?r
 - [State of CI security 2026](https://mustachecase.github.io/state-of-ci/): what the CI of 1,000 of the most-starred GitHub repositories checks, and which checks cannot fail a build
 - [zanadir and the OWASP Top 10 CI/CD Security Risks](https://mustachecase.github.io/owasp-cicd-top-10/): which of the ten risks zanadir checks in a pipeline, and which it cannot see
 - [zanadir vs OpenSSF Scorecard](https://mustachecase.github.io/compare/openssf-scorecard/): how the two compare, and when to use which
+- [Does your security scanner fail the build?](https://mustachecase.github.io/scanner-defaults/): which CI security scanners exit 0 on findings by default (Trivy, Grype, TruffleHog, Semgrep scan, ...), which fail by default, and the flag or input that changes each
 
 ## Optional
 

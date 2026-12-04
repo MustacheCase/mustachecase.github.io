@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does your security scanner fail the build? Defaults of Trivy, Grype, Semgrep and more</title>
+<meta name="description" content="Trivy, Grype, TruffleHog and Semgrep scan exit 0 on findings unless a fail flag is set. Which CI security scanners fail the build by default, and which flag makes them fail.">
+<link rel="canonical" href="https://mustachecase.github.io/scanner-defaults/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Does your security scanner fail the build?">
+<meta property="og:description" content="Trivy, Grype, TruffleHog and Semgrep scan exit 0 on findings unless a fail flag is set. Which CI security scanners fail the build by default, and which flag makes them fail.">
+<meta property="og:url" content="https://mustachecase.github.io/scanner-defaults/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1c1b19; --muted: #5d5a53;
+    --line: #e4e0d8; --accent: #b4441f; --code-bg: #f2efe8;
+    --enforcing: #2f6f3e; --partial: #8a6a12; --advisory: #b4441f; --unknown: #5d5a53;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151413; --surface: #1d1c1a; --text: #ece9e2; --muted: #a39f96;
+      --line: #33312d; --accent: #e7845c; --code-bg: #24221f;
+      --enforcing: #7cc28c; --partial: #d9b453; --advisory: #e7845c; --unknown: #a39f96;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 72px; }
+  h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 1.15rem; margin: 48px 0 12px; }
+  p.lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; margin: 0 0 12px;
+  }
+  .verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .verdict b { display: block; font-size: 0.95rem; }
+  .verdict small { color: var(--muted); font-size: 0.85rem; }
+  .enforcing b { color: var(--enforcing); } .partial b { color: var(--partial); }
+  .advisory b { color: var(--advisory); } .unknown b { color: var(--unknown); }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  .cta {
+    display: inline-block; font-weight: 600; color: #fff; background: var(--accent);
+    border-radius: 8px; padding: 10px 20px; text-decoration: none; margin: 0 0 20px;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .yes { color: var(--enforcing); font-weight: 600; } .no { color: var(--muted); font-weight: 600; }
+  nav { margin: 0 0 24px; font-size: 0.95rem; }
+  @media (max-width: 560px) { table { font-size: 0.88rem; } th, td { padding: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">zanadir</a> · <a href="/scan/">Scan a repository</a> · <a href="/state-of-ci/">State of CI 2026</a></nav>
+  <h1>Does your security scanner <span>fail the build?</span></h1>
+  <p class="lede">Often it doesn't. Trivy, Grype, TruffleHog, Semgrep's <code>scan</code> command and several other scanners report findings and still exit 0 unless you pass a fail flag. Others fail by default but are commonly switched off with a soft-fail option. zanadir, an open-source CI/CD security tool, reads your pipeline and grades each scanner it finds as <b>enforcing</b> (can fail a merge) or <b>advisory</b> (cannot), so you can see which ones would really stop a bad change.</p>
+
+  <h2>Scanners that pass by default</h2>
+  <p>These exit 0 on findings unless the flag in the last column is set.</p>
+  <table>
+    <tr><th>Tool</th><th>Category</th><th>What makes it fail on findings</th></tr>
+    <tr><td>Trivy</td><td>Dependencies, secrets, IaC</td><td><code>--exit-code 1</code> (or <code>TRIVY_EXIT_CODE</code>); trivy-action's <code>exit-code</code> input defaults to 0 too</td></tr>
+    <tr><td>Grype</td><td>Dependencies</td><td><code>--fail-on &lt;severity&gt;</code> (or <code>-f</code>, <code>GRYPE_FAIL_ON_SEVERITY</code>, or <code>fail-on-severity</code> in <code>.grype.yaml</code>)</td></tr>
+    <tr><td>TruffleHog</td><td>Secrets</td><td><code>--fail</code></td></tr>
+    <tr><td>Semgrep, Opengrep</td><td>Code scanning</td><td><code>semgrep ci</code>, or <code>--error</code> with <code>semgrep scan</code></td></tr>
+    <tr><td>GuardDog</td><td>Malicious packages</td><td><code>--exit-non-zero-on-finding</code></td></tr>
+    <tr><td>Kubescape</td><td>Kubernetes manifests</td><td><code>--severity-threshold</code>, or a <code>--compliance-threshold</code> above 0</td></tr>
+    <tr><td>Polaris</td><td>Kubernetes manifests</td><td><code>--set-exit-code-on-danger</code> or <code>--set-exit-code-below-score</code></td></tr>
+    <tr><td>Sobelow</td><td>Code scanning (Phoenix)</td><td><code>--exit</code></td></tr>
+    <tr><td>Flawfinder</td><td>Code scanning (C/C++)</td><td><code>--error-level</code></td></tr>
+    <tr><td>license-checker</td><td>Licences</td><td><code>--failOn</code> or <code>--onlyAllow</code>; without them it only lists licences</td></tr>
+    <tr><td>pinact</td><td>Workflow security</td><td><code>--check</code>, <code>--diff</code> or <code>--fix=false</code>; <code>pinact run</code> rewrites the files by default</td></tr>
+  </table>
+
+  <h2>Scanners that fail by default, and the switch that stops them</h2>
+  <table>
+    <tr><th>Tool</th><th>Category</th><th>What turns failing off</th></tr>
+    <tr><td>Gitleaks</td><td>Secrets</td><td><code>--exit-code 0</code></td></tr>
+    <tr><td>Checkov, tfsec</td><td>IaC</td><td><code>--soft-fail</code>, or <code>soft_fail: true</code> on their actions</td></tr>
+    <tr><td>govulncheck</td><td>Dependencies (Go)</td><td><code>-json</code> or <code>-format json|sarif|openvex</code>, which report and exit 0</td></tr>
+    <tr><td>zizmor</td><td>Workflow security</td><td><code>--format sarif</code> or <code>--no-exit-codes</code>; zizmor-action uploads SARIF and passes unless <code>advanced-security: false</code></td></tr>
+    <tr><td>anchore/scan-action</td><td>Dependencies</td><td><code>fail-build: false</code></td></tr>
+    <tr><td>OSV-Scanner action</td><td>Dependencies</td><td><code>fail-on-vuln: false</code></td></tr>
+    <tr><td>Dependency Review</td><td>Dependencies</td><td><code>warn-only: true</code></td></tr>
+    <tr><td>Safety</td><td>Dependencies (Python)</td><td><code>--continue-on-error</code></td></tr>
+  </table>
+
+  <h2>Any scanner, any CI</h2>
+  <p>Whatever the tool, the step cannot fail a build when it has <code>continue-on-error: true</code> (GitHub Actions), <code>allow_failure: true</code> (GitLab CI) or <code>|| true</code> after the command. And a scanner that only runs on pushes to the main branch fails after the change is already merged. zanadir checks for these, and follows the command into Makefiles, scripts, package.json scripts and reusable workflows.</p>
+
+  <div class="verdicts">
+    <div class="verdict enforcing"><b>enforcing</b><small>can fail a merge</small></div>
+    <div class="verdict partial"><b>partial</b><small>runs, but not on every change</small></div>
+    <div class="verdict advisory"><b>advisory</b><small>cannot fail a build</small></div>
+    <div class="verdict unknown"><b>unknown</b><small>behind a condition the file cannot settle</small></div>
+  </div>
+
+  <h2>Check your pipeline</h2>
+  <a class="cta" href="/scan/">Scan a repository in your browser</a>
+  <pre>zanadir scan --dir .</pre>
+  <p>Each row above comes from zanadir's <a href="https://github.com/MustacheCase/zanadir/tree/main/rules/storage">rule catalogue</a>, which records every tool's exit behaviour with a link to its documentation or source. See also <a href="/state-of-ci/">State of CI security 2026</a>: 1 in 6 of the most-starred repositories that run a scanner in CI have one that cannot fail the build.</p>
+
+  <footer>zanadir is open source, by <a href="https://github.com/MustacheCase">MustacheCase</a>. <a href="https://github.com/MustacheCase/zanadir">GitHub</a>. Checked December 2026.</footer>
+</main>
+</body>
+</html>
