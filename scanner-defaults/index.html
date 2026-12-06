@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Does your security scanner fail the build? Defaults of Trivy, Grype, Semgrep and more</title>
-<meta name="description" content="Trivy, Grype, TruffleHog and Semgrep scan exit 0 on findings unless a fail flag is set. Which CI security scanners fail the build by default, and which flag makes them fail.">
+<title>Does Trivy, Grype or Checkov fail the build by default? CI scanner defaults</title>
+<meta name="description" content="Does Trivy fail the build by default? No. Grype? No. Checkov? Yes. A yes or no for each CI security scanner, and the flag that makes it fail or stops it failing.">
 <link rel="canonical" href="https://mustachecase.github.io/scanner-defaults/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Does your security scanner fail the build?">
-<meta property="og:description" content="Trivy, Grype, TruffleHog and Semgrep scan exit 0 on findings unless a fail flag is set. Which CI security scanners fail the build by default, and which flag makes them fail.">
+<meta property="og:title" content="Does Trivy, Grype or Checkov fail the build by default?">
+<meta property="og:description" content="Does Trivy fail the build by default? No. Grype? No. Checkov? Yes. A yes or no for each CI security scanner, and the flag that makes it fail or stops it failing.">
 <meta property="og:url" content="https://mustachecase.github.io/scanner-defaults/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -67,8 +67,19 @@
 <body>
 <main>
   <nav><a href="/">zanadir</a> · <a href="/scan/">Scan a repository</a> · <a href="/state-of-ci/">State of CI 2026</a></nav>
-  <h1>Does your security scanner <span>fail the build?</span></h1>
+  <h1>Does Trivy, Grype or Checkov <span>fail the build by default?</span></h1>
   <p class="lede">Often it doesn't. Trivy, Grype, TruffleHog, Semgrep's <code>scan</code> command and several other scanners report findings and still exit 0 unless you pass a fail flag. Others fail by default but are commonly switched off with a soft-fail option. zanadir, an open-source CI/CD security tool, reads your pipeline and grades each scanner it finds as <b>enforcing</b> (can fail a merge) or <b>advisory</b> (cannot), so you can see which ones would really stop a bad change.</p>
+
+  <h2>Quick answers</h2>
+  <ul>
+    <li><b>Does Trivy fail the build by default?</b> No. It exits 0 on findings; add <code>--exit-code 1</code>, or <code>exit-code: 1</code> on trivy-action.</li>
+    <li><b>Does Grype fail the build by default?</b> No. Add <code>--fail-on &lt;severity&gt;</code>. anchore/scan-action does fail by default, unless <code>fail-build: false</code>.</li>
+    <li><b>Does Checkov fail the build by default?</b> Yes, unless <code>--soft-fail</code> or <code>soft_fail: true</code> is set. The same goes for tfsec.</li>
+    <li><b>Does Gitleaks fail the build by default?</b> Yes, unless <code>--exit-code 0</code> is set.</li>
+    <li><b>Does TruffleHog fail the build by default?</b> No. Add <code>--fail</code>.</li>
+    <li><b>Does Semgrep fail the build by default?</b> <code>semgrep ci</code> does; <code>semgrep scan</code> doesn't, unless you add <code>--error</code>.</li>
+    <li><b>Does zizmor fail the build by default?</b> The CLI does. zizmor-action doesn't, unless <code>advanced-security: false</code> is set.</li>
+  </ul>
 
   <h2>Scanners that pass by default</h2>
   <p>These exit 0 on findings unless the flag in the last column is set.</p>

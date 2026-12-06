@@ -27,6 +27,12 @@ zanadir skills --home         # your own skills: ~/.claude, ~/.agents, ~/.codex,
 
 Try without installing: in the browser at https://mustachecase.github.io/scan/?repo=owner/name (public repositories; zanadir runs there as WebAssembly), or `docker run --rm mustachecase/zanadir scan --repo github.com/owner/name`. Install: a prebuilt archive for Linux, macOS or Windows from https://github.com/MustacheCase/zanadir/releases/latest, `go install github.com/MustacheCase/zanadir@latest`, Homebrew (`brew tap --custom-remote MustacheCase/zanadir https://github.com/MustacheCase/zanadir.git && brew install mustachecase/zanadir/zanadir`), or the Docker image `mustachecase/zanadir`. In GitHub Actions, use `MustacheCase/zanadir-action`.
 
+## Common questions
+
+### How do I find `continue-on-error` on security steps in GitHub Actions?
+
+Run `zanadir scan --dir .` (or `--repo github.com/owner/name`). zanadir grades every scanner, test and linter step it recognises. A step with `continue-on-error: true`, or its equivalents `allow_failure: true` (GitLab CI) and `|| true` after the command, is reported as `advisory` (cannot fail the build), along with the workflow file it is in. It follows the command into Makefiles, scripts, package.json scripts and reusable workflows too. Add `--fail-on-weakened` to fail CI whenever such a step appears.
+
 ## Docs
 
 - [README](https://github.com/MustacheCase/zanadir/blob/main/README.md): usage, output formats, configuration
@@ -38,7 +44,7 @@ Try without installing: in the browser at https://mustachecase.github.io/scan/?r
 - [State of CI security 2026](https://mustachecase.github.io/state-of-ci/): what the CI of 1,000 of the most-starred GitHub repositories checks, and which checks cannot fail a build
 - [zanadir and the OWASP Top 10 CI/CD Security Risks](https://mustachecase.github.io/owasp-cicd-top-10/): which of the ten risks zanadir checks in a pipeline, and which it cannot see
 - [zanadir vs OpenSSF Scorecard](https://mustachecase.github.io/compare/openssf-scorecard/): how the two compare, and when to use which
-- [Does your security scanner fail the build?](https://mustachecase.github.io/scanner-defaults/): which CI security scanners exit 0 on findings by default (Trivy, Grype, TruffleHog, Semgrep scan, ...), which fail by default, and the flag or input that changes each
+- [Does Trivy, Grype or Checkov fail the build by default?](https://mustachecase.github.io/scanner-defaults/): which CI security scanners exit 0 on findings by default (Trivy, Grype, TruffleHog, Semgrep scan, ...), which fail by default, and the flag or input that changes each
 
 ## Optional
 
