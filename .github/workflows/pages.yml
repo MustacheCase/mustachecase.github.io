@@ -15,8 +15,8 @@ env:
   # The zanadir release /scan/ runs and the commit its tag points at. Bump
   # both with each release. The commit is what is built, so a moved tag
   # cannot change the site; it fails the deploy instead.
-  ZANADIR_VERSION: 0.33.0
-  ZANADIR_COMMIT: "5d34d10ff9d7d80685caa30cbc5d7a1496aff912"
+  ZANADIR_VERSION: 0.34.0
+  ZANADIR_COMMIT: "be2a255dff3b3c3486d9df148365a89a8e8679ba"
 
 jobs:
   build:
