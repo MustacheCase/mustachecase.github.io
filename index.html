@@ -65,9 +65,16 @@
 
   <a class="cta" href="/scan/">Scan a repository in your browser</a>
 
+  <p>Or in Claude Code: install the plugin and run <code>/zanadir:audit</code>. Claude explains the three findings that matter most and, if you agree, fixes them on a new branch. From then on, it hears from zanadir whenever its own edit makes your CI weaker.</p>
+  <pre><code>/plugin marketplace add MustacheCase/zanadir
+/plugin install zanadir@mustachecase
+/zanadir:audit</code></pre>
+
+  <p>Or in your terminal:</p>
   <pre><code>zanadir scan --dir .
-zanadir scan --repo github.com/owner/name
 zanadir fix --dir .</code></pre>
+
+  <p>None of these touches your workflows. When you want every pull request checked, the <a href="https://github.com/MustacheCase/zanadir-action">GitHub Action</a> starts by only reporting.</p>
 
   <div class="links">
     <a href="https://github.com/MustacheCase/zanadir">GitHub</a>
