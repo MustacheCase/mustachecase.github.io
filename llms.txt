@@ -47,6 +47,7 @@ Run `zanadir scan --dir .` (or `--repo github.com/owner/name`). zanadir grades e
 - [zanadir and the OWASP Top 10 CI/CD Security Risks](https://mustachecase.github.io/owasp-cicd-top-10/): which of the ten risks zanadir checks in a pipeline, and which it cannot see
 - [zanadir vs OpenSSF Scorecard](https://mustachecase.github.io/compare/openssf-scorecard/): how the two compare, and when to use which
 - [Does Trivy, Grype or Checkov fail the build by default?](https://mustachecase.github.io/scanner-defaults/): which CI security scanners exit 0 on findings by default (Trivy, Grype, TruffleHog, Semgrep scan, ...), which fail by default, and the flag or input that changes each
+- [zanadir for coding agents](https://mustachecase.github.io/agents/): the Claude Code plugin (/zanadir:audit and a hook that flags an edit that weakens CI), and MCP and skill setup for Codex, Gemini CLI, GitHub Copilot, Cursor and Devin
 
 ## Optional
 

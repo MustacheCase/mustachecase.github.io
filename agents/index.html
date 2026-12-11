@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check CI/CD security from your coding agent: zanadir for Claude Code, Codex, Gemini CLI, Copilot and Cursor</title>
+<meta name="description" content="Let your coding agent check CI before it commits: a Claude Code plugin with /zanadir:audit and a hook that flags any edit that weakens CI, and an MCP server and skill for Codex, Gemini CLI, Copilot, Cursor and Devin.">
+<link rel="canonical" href="https://mustachecase.github.io/agents/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="zanadir for coding agents">
+<meta property="og:description" content="Let your coding agent check CI before it commits: a Claude Code plugin with /zanadir:audit and a hook that flags any edit that weakens CI, and an MCP server and skill for Codex, Gemini CLI, Copilot, Cursor and Devin.">
+<meta property="og:url" content="https://mustachecase.github.io/agents/">
+<meta name="twitter:card" content="summary">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
+<style>
+  :root {
+    --bg: #fbfaf7; --surface: #ffffff; --text: #1c1b19; --muted: #5d5a53;
+    --line: #e4e0d8; --accent: #b4441f; --code-bg: #f2efe8;
+    --enforcing: #2f6f3e; --partial: #8a6a12; --advisory: #b4441f; --unknown: #5d5a53;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151413; --surface: #1d1c1a; --text: #ece9e2; --muted: #a39f96;
+      --line: #33312d; --accent: #e7845c; --code-bg: #24221f;
+      --enforcing: #7cc28c; --partial: #d9b453; --advisory: #e7845c; --unknown: #a39f96;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 17px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 72px; }
+  h1 { font-size: 2.6rem; line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  h2 { font-size: 1.15rem; margin: 48px 0 12px; }
+  p.lede { font-size: 1.2rem; color: var(--muted); margin: 0 0 28px; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.88em; }
+  pre {
+    background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px 16px; overflow-x: auto; margin: 0 0 12px;
+  }
+  .verdicts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .verdict b { display: block; font-size: 0.95rem; }
+  .verdict small { color: var(--muted); font-size: 0.85rem; }
+  .enforcing b { color: var(--enforcing); } .partial b { color: var(--partial); }
+  .advisory b { color: var(--advisory); } .unknown b { color: var(--unknown); }
+  ul { padding-left: 20px; }
+  li { margin: 4px 0; }
+  .cta {
+    display: inline-block; font-weight: 600; color: #fff; background: var(--accent);
+    border-radius: 8px; padding: 10px 20px; text-decoration: none; margin: 0 0 20px;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 20px; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
+
+  table { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .yes { color: var(--enforcing); font-weight: 600; } .no { color: var(--muted); font-weight: 600; }
+  nav { margin: 0 0 24px; font-size: 0.95rem; }
+  @media (max-width: 560px) { table { font-size: 0.88rem; } th, td { padding: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <nav><a href="/">zanadir</a> · <a href="/scan/">Scan a repository</a> · <a href="/scanner-defaults/">Scanner defaults</a></nav>
+  <h1>Check CI from <span>your coding agent</span></h1>
+  <p class="lede">Coding agents write CI configuration now, and a scanner that can never fail the build looks just like one that can. zanadir, an open-source CI/CD security tool, lets the agent check: before it commits a workflow change, it learns what the change made weaker and how to undo it. None of this touches your pipeline.</p>
+
+  <h2>Claude Code</h2>
+  <pre><code>/plugin marketplace add MustacheCase/zanadir
+/plugin install zanadir@mustachecase
+/zanadir:audit</code></pre>
+  <ul>
+    <li><b><code>/zanadir:audit</code></b> explains the three findings that matter most and, if you agree, fixes them on a new branch, <code>zanadir/fix-ci</code>, then scans again to confirm. It never pushes.</li>
+    <li><b>A check after every CI edit.</b> When Claude edits a file zanadir reads, a hook compares your working tree with the last commit. If the edit adds <code>continue-on-error</code> to a security scan, removes one or stops it running on pull requests, Claude is told what got weaker before anything is committed. It needs zanadir 0.34.0 or later installed.</li>
+    <li><b>The <code>improve-ci</code> skill</b> reviews the pipeline and recommends changes in priority order, and edits nothing until you choose.</li>
+    <li><b>An MCP server</b> with three read-only tools, below.</li>
+  </ul>
+
+  <h2>Codex, Gemini CLI, Copilot, Cursor and Devin</h2>
+  <p><code>zanadir mcp</code> is a Model Context Protocol server with three read-only tools: <code>scan</code> grades the CI and gives the repair for each check that cannot fail the build, <code>fix</code> prints pinned configuration for what is missing, and <code>skills</code> checks the repository's agent skills. Install <a href="https://github.com/MustacheCase/zanadir#installation">zanadir</a>, then add it:</p>
+  <table>
+    <tr><th>Agent</th><th>Command</th><th>Or in</th></tr>
+    <tr><td>OpenAI Codex CLI</td><td><code>codex mcp add zanadir -- zanadir mcp</code></td><td><code>~/.codex/config.toml</code></td></tr>
+    <tr><td>Gemini CLI</td><td><code>gemini mcp add zanadir zanadir mcp</code></td><td><code>.gemini/settings.json</code></td></tr>
+    <tr><td>GitHub Copilot</td><td></td><td><code>.mcp.json</code> or <code>~/.copilot/mcp-config.json</code>, with <code>"type": "stdio"</code></td></tr>
+    <tr><td>Devin Local and Devin CLI</td><td><code>devin mcp add zanadir -- zanadir mcp</code></td><td><code>.devin/mcp_config.json</code></td></tr>
+    <tr><td>Claude Code, without the plugin</td><td><code>claude mcp add zanadir -- zanadir mcp</code></td><td><code>.mcp.json</code></td></tr>
+  </table>
+  <p>The JSON files, and Cursor's MCP settings, take this entry:</p>
+  <pre><code>{
+  "mcpServers": {
+    "zanadir": { "command": "zanadir", "args": ["mcp"] }
+  }
+}</code></pre>
+  <p>Codex's file is TOML:</p>
+  <pre><code>[mcp_servers.zanadir]
+command = "zanadir"
+args = ["mcp"]</code></pre>
+  <p>The <code>improve-ci</code> skill works in any agent that reads agent skills:</p>
+  <pre><code>npx skills add MustacheCase/zanadir</code></pre>
+
+  <h2>Or just tell the agent</h2>
+  <p>Add this to the repository's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>
+  <pre><code>## CI changes
+
+Before adding or changing CI configuration, run `zanadir scan --dir . --output json`
+(install: https://github.com/MustacheCase/zanadir#installation). It lists the
+missing CI controls and grades each present one: `enforcing` can fail a merge,
+`partial`, `advisory` and `unknown` cannot or may not. Fix advisory controls before
+adding tools, and use `zanadir fix --dir .` for configuration that fits this
+repository. Re-run the scan to confirm the change.</code></pre>
+
+  <h2>What it reads and sends</h2>
+  <ul>
+    <li>It reads the repository's files and changes none of them. Edits happen only through the agent, with your approval.</li>
+    <li>Scanning a local project makes no network requests, and zanadir has no telemetry. A <code>repo</code> given to an MCP tool is read from GitHub anonymously, so only public repositories.</li>
+    <li>The Claude Code plugin pre-approves only exact read-only commands. Without zanadir installed, its MCP server runs the Docker image, pinned by digest, with your project mounted read-only.</li>
+  </ul>
+
+  <h2>Without an agent</h2>
+  <a class="cta" href="/scan/">Scan a repository in your browser</a>
+  <p>Or run <code>zanadir scan --dir .</code>, and see <a href="https://github.com/MustacheCase/zanadir#readme">the README</a> for the GitHub Action.</p>
+
+  <footer>zanadir is open source, by <a href="https://github.com/MustacheCase">MustacheCase</a>. <a href="https://github.com/MustacheCase/zanadir">GitHub</a>. Checked December 2026.</footer>
+</main>
+</body>
+</html>
