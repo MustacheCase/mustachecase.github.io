@@ -132,6 +132,9 @@ command = "zanadir"
 args = ["mcp"]</code></pre>
   <p>The <code>improve-ci</code> skill works in any agent that reads agent skills:</p>
   <pre><code>npx skills add MustacheCase/zanadir</code></pre>
+  <p>GitHub Copilot CLI reads Claude Code plugin marketplaces, so the plugin should also install there. We haven't tested it yet: the skill should work, while the MCP server and the check after CI edits are written for Claude Code and may not start. The check does nothing on input it doesn't recognise, so it never blocks an edit.</p>
+  <pre><code>copilot plugin marketplace add MustacheCase/zanadir
+copilot plugin install zanadir@mustachecase</code></pre>
 
   <h2>Or just tell the agent</h2>
   <p>Add this to the repository's <code>AGENTS.md</code> or <code>CLAUDE.md</code>:</p>
