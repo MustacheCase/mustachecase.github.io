@@ -81,6 +81,35 @@
     <li><b>An MCP server</b> with three read-only tools, below.</li>
   </ul>
 
+  <h2>What a session looks like</h2>
+  <p>A real run on a test repository whose gitleaks step ended in <code>|| true</code>, with no dependency or code scanning. Shortened where marked <code>…</code>; the rest is as Claude Code printed it.</p>
+  <pre><code>❯ /zanadir:audit
+
+zanadir scored this CI at 3 of 11 (GitHub Actions, one workflow: .github/workflows/ci.yml).
+Here are the three problems that matter most:
+
+1. The secrets scan can never fail the build (Gitleaks, .github/workflows/ci.yml)
+   The step runs gitleaks detect --source . || true. The || true throws away
+   Gitleaks&#x27;s exit status, so the step passes even when it finds a leaked credential.
+2. Dependencies are never checked for known vulnerabilities (SCA)
+3. No static security analysis of the code (SAST)
+…
+Shall I make these changes on a new branch?
+
+❯ yes
+
+All three fixes are in, on a new branch zanadir/fix-ci (created from main). The score
+went from 3/11 to 5/11, and a second zanadir scan confirms each fix.
+…
+
+❯ Add continue-on-error: true to the gitleaks step in .github/workflows/ci.yml
+
+PostToolUse:Edit hook reported a problem
+zanadir: this edit leaves the repository&#x27;s CI weaker than the last commit.
+1 CI regression against HEAD:
+  Secrets Detection was enforcing, now advisory (.github/workflows/ci.yml):
+  remove `continue-on-error: true` from the step.</code></pre>
+
   <h2>Codex, Gemini CLI, Copilot, Cursor and Devin</h2>
   <p><code>zanadir mcp</code> is a Model Context Protocol server with three read-only tools: <code>scan</code> grades the CI and gives the repair for each check that cannot fail the build, <code>fix</code> prints pinned configuration for what is missing, and <code>skills</code> checks the repository's agent skills. Install <a href="https://github.com/MustacheCase/zanadir#installation">zanadir</a>, then add it:</p>
   <table>
