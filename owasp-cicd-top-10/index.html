@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>zanadir and the OWASP Top 10 CI/CD Security Risks</title>
-<meta name="description" content="How an open-source CI/CD security tool maps to the OWASP Top 10 CI/CD Security Risks: which risks zanadir checks in a pipeline, and which it cannot see.">
+<title>Open-source tool to map your CI/CD pipeline to the OWASP Top 10 CI/CD Security Risks</title>
+<meta name="description" content="zanadir is an open-source tool that maps a CI/CD pipeline to the OWASP Top 10 CI/CD Security Risks: which risks it checks from the repository, and which it cannot see.">
 <link rel="canonical" href="https://mustachecase.github.io/owasp-cicd-top-10/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="zanadir and the OWASP Top 10 CI/CD Security Risks">
-<meta property="og:description" content="How an open-source CI/CD security tool maps to the OWASP Top 10 CI/CD Security Risks: which risks zanadir checks in a pipeline, and which it cannot see.">
+<meta property="og:title" content="Open-source tool to map your CI/CD pipeline to the OWASP Top 10 CI/CD Security Risks">
+<meta property="og:description" content="zanadir is an open-source tool that maps a CI/CD pipeline to the OWASP Top 10 CI/CD Security Risks: which risks it checks from the repository, and which it cannot see.">
 <meta property="og:url" content="https://mustachecase.github.io/owasp-cicd-top-10/">
 <meta name="twitter:card" content="summary">
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
@@ -67,8 +67,8 @@
 <body>
 <main>
   <nav><a href="/">zanadir</a> · <a href="/scan/">Scan a repository</a> · <a href="/state-of-ci/">State of CI 2026</a></nav>
-  <h1>zanadir and the <span>OWASP Top 10 CI/CD Security Risks</span></h1>
-  <p class="lede">The <a href="https://owasp.org/www-project-top-10-ci-cd-security-risks/">OWASP Top 10 CI/CD Security Risks</a> lists what attackers abuse in build pipelines. zanadir is an open-source CI/CD security tool that reads a repository's pipeline and checks that the controls for these risks are there, and that they can actually fail the build.</p>
+  <h1>Map your CI/CD pipeline to the <span>OWASP Top 10 CI/CD Security Risks</span></h1>
+  <p class="lede">The <a href="https://owasp.org/www-project-top-10-ci-cd-security-risks/">OWASP Top 10 CI/CD Security Risks</a> lists what attackers abuse in build pipelines. zanadir is an open-source tool that maps a repository's CI/CD pipeline to these ten risks: it reads the pipeline and checks that the controls for each risk are there, and that they can actually fail the build.</p>
 
   <p>zanadir does not find the attacks itself. For each risk below, it checks that a tool which does runs in CI, and grades whether that tool can stop a merge: <b>enforcing</b>, <b>partial</b>, <b>advisory</b> or <b>unknown</b>. Four of the ten are platform and organisation settings that a repository's files cannot show, and zanadir says so rather than guessing.</p>
 
