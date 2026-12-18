@@ -121,6 +121,16 @@
     <div class="verdict unknown"><b>unknown</b><small>behind a condition the file cannot settle</small></div>
   </div>
 
+  <h2>How to check that a CI security scanner can fail the build</h2>
+  <ol>
+    <li><b>Check its exit code.</b> Look the scanner up in the tables above. If it passes by default, the step needs its fail flag; if it fails by default, make sure no soft-fail option is set.</li>
+    <li><b>Check that nothing swallows the failure.</b> <code>continue-on-error: true</code>, <code>allow_failure: true</code> or <code>|| true</code> on the step means it can never fail, whatever the scanner does.</li>
+    <li><b>Check that it runs on pull requests.</b> A scanner that runs only on pushes to the main branch, on a schedule or on releases reports after the change is merged.</li>
+    <li><b>Check that the check is required.</b> A red check blocks a merge only when branch protection or a ruleset requires it.</li>
+  </ol>
+  <p>To be sure, open a test pull request that adds a known-vulnerable dependency or a fake secret, and confirm it can't be merged. zanadir does the first four checks from the repository's files, for every scanner, test and linter it recognises:</p>
+  <pre>zanadir scan --dir . --required-checks</pre>
+
   <h2>Check your pipeline</h2>
   <a class="cta" href="/scan/">Scan a repository in your browser</a>
   <pre>zanadir scan --dir .</pre>
