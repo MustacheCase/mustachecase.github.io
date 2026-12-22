@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check CI/CD security from your coding agent: zanadir for Claude Code, Codex, Gemini CLI, Copilot and Cursor</title>
+<title>Check CI/CD security from your coding agent: zanadir plugin and MCP server for Claude Code, Codex, Gemini CLI, Copilot and Cursor</title>
 <meta name="description" content="Let your coding agent check CI before it commits: a Claude Code plugin with /zanadir:audit and a hook that flags any edit that weakens CI, and an MCP server and skill for Codex, Gemini CLI, Copilot, Cursor and Devin.">
 <link rel="canonical" href="https://mustachecase.github.io/agents/">
 <meta property="og:type" content="article">
@@ -111,8 +111,8 @@ zanadir: this edit leaves the repository&#x27;s CI weaker than the last commit.
   Secrets Detection was enforcing, now advisory (.github/workflows/ci.yml):
   remove `continue-on-error: true` from the step.</code></pre>
 
-  <h2>Codex, Gemini CLI, Copilot, Cursor and Devin</h2>
-  <p><code>zanadir mcp</code> is a Model Context Protocol server with three read-only tools: <code>scan</code> grades the CI and gives the repair for each check that cannot fail the build, <code>fix</code> prints pinned configuration for what is missing, and <code>skills</code> checks the repository's agent skills. Install <a href="https://github.com/MustacheCase/zanadir#installation">zanadir</a>, then add it:</p>
+  <h2>An MCP server to improve a CI/CD pipeline: Codex, Gemini CLI, Copilot, Cursor and Devin</h2>
+  <p><code>zanadir mcp</code> is a Model Context Protocol (MCP) server that lets an AI coding agent check and improve a CI/CD pipeline, with three read-only tools: <code>scan</code> grades the CI and gives the repair for each check that cannot fail the build, <code>fix</code> prints pinned configuration for what is missing, and <code>skills</code> checks the repository's agent skills. Install <a href="https://github.com/MustacheCase/zanadir#installation">zanadir</a>, then add it:</p>
   <table>
     <tr><th>Agent</th><th>Command</th><th>Or in</th></tr>
     <tr><td>OpenAI Codex CLI</td><td><code>codex mcp add zanadir -- zanadir mcp</code></td><td><code>~/.codex/config.toml</code></td></tr>
