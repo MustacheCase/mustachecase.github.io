@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>zanadir: open-source CI/CD security check for your pipeline</title>
+<title>zanadir: open-source CI/CD security scanner for GitHub Actions, GitLab CI and more</title>
 <meta name="description" content="zanadir is an open-source CI/CD security tool. It reads a repository's pipeline, from GitHub Actions to GitLab CI, and reports which security checks are missing and which can never fail the build.">
 <link rel="canonical" href="https://mustachecase.github.io/">
 <meta property="og:type" content="website">
@@ -97,7 +97,8 @@ zanadir fix --dir .</code></pre>
     <div class="verdict unknown"><b>unknown</b><small>behind a condition the file cannot settle</small></div>
   </div>
 
-  <h2>What it checks</h2>
+  <h2>What is my pipeline missing for security?</h2>
+  <p>zanadir answers that from the repository. For each of thirteen categories it checks whether a tool covers it, and whether that tool can fail the build, on GitHub Actions, GitLab CI and four other CI platforms:</p>
   <ul>
     <li>Thirteen categories: SCA, secrets detection, SAST, linting, unit tests, coverage, licences, end-of-life, IaC, supply chain, workflow security, performance testing and agent skill security.</li>
     <li>Six CI platforms: GitHub Actions, GitLab CI, CircleCI, Bitbucket Pipelines, Azure Pipelines and Jenkins.</li>
