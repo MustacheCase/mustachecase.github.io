@@ -29,6 +29,8 @@ jobs:
         with:
           path: site
           persist-credentials: false
+          # The full history dates each page in the sitemap.
+          fetch-depth: 0
 
       - name: Check the release tag points at the pinned commit
         run: |
@@ -63,6 +65,32 @@ jobs:
           cp -R site/. _site/
           rm -rf _site/.git _site/.github
           cp -R zanadir/dist/scan _site/scan
+
+      # Search engines and IndexNow re-crawl pages whose lastmod moved first.
+      # Each URL gets the date of the last commit to its file; /scan/ gets
+      # the date of the zanadir commit it is built from.
+      - name: Date each sitemap URL by its last change
+        run: |
+          set -euo pipefail
+          scan=$(git -C zanadir log -1 --format=%cs)
+          : > _site/sitemap.xml
+          while IFS= read -r line; do
+            if [[ $line =~ \<loc\>https://mustachecase\.github\.io/([^\<]*)\</loc\> ]]; then
+              path=${BASH_REMATCH[1]}
+              case "$path" in
+                scan/) date=$scan ;;
+                ''|*/) date=$(git -C site log -1 --format=%cs -- "${path}index.html") ;;
+                *) date=$(git -C site log -1 --format=%cs -- "$path") ;;
+              esac
+              if [ -z "$date" ]; then
+                echo "::error::no commit dates /$path in sitemap.xml"
+                exit 1
+              fi
+              line=${line/<\/loc>/</loc><lastmod>$date</lastmod>}
+            fi
+            printf '%s\n' "$line" >> _site/sitemap.xml
+          done < site/sitemap.xml
+          cat _site/sitemap.xml
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
